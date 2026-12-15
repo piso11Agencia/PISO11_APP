@@ -1,0 +1,9 @@
+allowBuilds:
+  '@firebase/util': true
+  core-js: true
+  protobufjs: true
+  sharp: false
+  unrs-resolver: false
+
+overrides:
+  jwks-rsa: 3.2.2

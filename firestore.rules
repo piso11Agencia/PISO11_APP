@@ -1,0 +1,133 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isActiveUser() {
+      return isSignedIn() && request.auth.token.isActive == true;
+    }
+
+    function hasRole(r) {
+      return isActiveUser() && request.auth.token.role == r;
+    }
+
+    function isSuperAdmin() {
+      return hasRole('SUPERADMIN');
+    }
+
+    function isAssignedClient(clientId) {
+      return isActiveUser()
+        && exists(/databases/$(database)/documents/clientAssignments/$(request.auth.uid + '__' + clientId));
+    }
+
+    // Requires the rolePermissions doc to be seeded (pnpm seed:rbac).
+    function hasModulePermission(moduleKey, mode) {
+      return isActiveUser()
+        && get(/databases/$(database)/documents/rolePermissions/$(request.auth.token.role + '__' + moduleKey)).data[mode] == true;
+    }
+
+    // Matriz dinámica de permisos: lectura para usuarios activos, escritura SUPERADMIN
+    match /rolePermissions/{permId} {
+      allow read: if isActiveUser();
+      allow write: if isSuperAdmin();
+    }
+
+    // Asignaciones usuario <-> cliente
+    match /clientAssignments/{assignId} {
+      allow get: if isSuperAdmin()
+        || (isActiveUser() && resource.data.userId == request.auth.uid);
+      allow list: if isSuperAdmin()
+        || (isActiveUser() && resource.data.userId == request.auth.uid);
+      allow write: if isSuperAdmin();
+    }
+
+    // Perfiles
+    match /users/{userId} {
+      allow get: if isSuperAdmin() || (isSignedIn() && request.auth.uid == userId);
+      allow list, write: if isSuperAdmin();
+    }
+
+    // Clientes
+    match /clients/{clientId} {
+      allow get: if isSuperAdmin()
+        || hasRole('COBRANZA')
+        || hasRole('VENTA')
+        || ((hasRole('COLABORADOR') || hasRole('COMMUNITY') || hasRole('CLIENTE'))
+            && isAssignedClient(clientId));
+      allow list: if isSuperAdmin() || hasRole('COBRANZA') || hasRole('VENTA');
+      allow write: if isSuperAdmin()
+        || (hasRole('VENTA') && hasModulePermission('clientes', 'canEdit'));
+    }
+
+    // Workspaces de marca
+    match /brandWorkspaces/{clientId} {
+      allow read: if isSuperAdmin()
+        || hasRole('VENTA')
+        || ((hasRole('COLABORADOR') || hasRole('COMMUNITY') || hasRole('CLIENTE'))
+            && isAssignedClient(clientId));
+      allow write: if isSuperAdmin()
+        || ((hasRole('COLABORADOR') || hasRole('COMMUNITY'))
+            && isAssignedClient(clientId)
+            && hasModulePermission('marcas', 'canEdit'));
+    }
+
+    match /payments/{paymentId} {
+      allow read: if isSuperAdmin() || hasRole('COBRANZA');
+      allow write: if isSuperAdmin()
+        || (hasRole('COBRANZA') && hasModulePermission('cobranzas', 'canEdit'));
+    }
+
+    match /expenses/{expenseId} {
+      allow read: if isSuperAdmin() || hasRole('COBRANZA');
+      allow write: if isSuperAdmin()
+        || (hasRole('COBRANZA') && hasModulePermission('gastos', 'canEdit'));
+    }
+
+    match /campaigns/{campaignId} {
+      allow read: if isSuperAdmin() || hasRole('VENTA') || hasRole('COMMUNITY');
+      allow write: if isSuperAdmin()
+        || ((hasRole('VENTA') || hasRole('COMMUNITY'))
+            && hasModulePermission('campanas', 'canEdit'));
+    }
+
+    // Configuración general
+    match /settings/main {
+      allow read: if isActiveUser();
+      allow write: if isSuperAdmin()
+        || (hasRole('COBRANZA') && hasModulePermission('cobranzas', 'canEdit'));
+    }
+
+    // Claves/proveedores de IA: bloqueado desde cliente; solo Firebase Admin SDK en servidor
+    match /settings/aiProviders {
+      allow read, write: if false;
+    }
+
+    match /aiProviders/{providerId} {
+      allow read, write: if false;
+    }
+
+    match /aiUsageLogs/{logId} {
+      allow read, write: if false;
+    }
+
+    // Sesiones de chat privadas por usuario (userId === Firebase Auth uid)
+    match /chatSessions/{sessionId} {
+      allow read: if isActiveUser() && resource.data.userId == request.auth.uid;
+      allow create: if isActiveUser() && request.resource.data.userId == request.auth.uid;
+      allow update, delete: if isActiveUser() && resource.data.userId == request.auth.uid;
+
+      match /messages/{messageId} {
+        allow read, write: if isActiveUser()
+          && get(/databases/$(database)/documents/chatSessions/$(sessionId)).data.userId == request.auth.uid;
+      }
+    }
+
+    // Denegar cualquier otra ruta por defecto
+    match /{document=**} {
+      allow read, write: if false;
+    }
+  }
+}

@@ -1,0 +1,6 @@
+@import "tailwindcss";
+
+.p11-hub {
+  color-scheme: light;
+  font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+}
