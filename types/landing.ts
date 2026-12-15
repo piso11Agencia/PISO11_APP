@@ -128,3 +128,80 @@ export interface LeadContactPayload {
   origen: string;
   web: string;
 }
+
+export interface SubpageHeroProps {
+  crumbLabel: string;
+  titlePrefix: string;
+  titleHighlight: string;
+  titleSuffix?: string;
+  lead: string;
+  showCtas?: boolean;
+  whatsappTopic?: string;
+}
+
+export interface SubpageCloseCtaProps {
+  whatsappTopic?: string;
+}
+
+export interface SubpageCardLink {
+  href: string;
+  title: string;
+  description: string;
+  ctaLabel: string;
+  external?: boolean;
+}
+
+export interface SubpageServiceGroup {
+  id: string;
+  title: string;
+  subtitle: string;
+  alt?: boolean;
+  cards: SubpageCardLink[];
+}
+
+export interface SubpageStepItem {
+  title: string;
+  description: string;
+}
+
+export interface CaseStatItem {
+  value: string;
+  label: string;
+  note: string;
+}
+
+export interface CaseFlowColumn {
+  heading: string;
+  body: string;
+}
+
+export interface CaseDeepDiveItem {
+  title: string;
+  href: string;
+  columns: CaseFlowColumn[];
+}
+
+export interface SimpleCaseCard {
+  title: string;
+  description: string;
+}
+
+export interface PlanRoiStep {
+  label: string;
+  highlightValue: string;
+  highlightColor: string;
+  description: string;
+}
+
+export interface SubpagePlanItem {
+  id: string;
+  title: string;
+  badge?: string;
+  highlighted?: boolean;
+  features: string[];
+  pricePrefix: string;
+  priceAmount: string;
+  priceSuffix?: string;
+  whatsappTopic: string;
+  ctaLabel: string;
+}
