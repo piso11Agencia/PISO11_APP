@@ -2270,3 +2270,432 @@
     font-size: 0.88rem;
   }
 }
+
+/* Subpáginas (.x-*) */
+.p11-landing .x-hero {
+  padding: 72px 0 56px;
+  background:
+    radial-gradient(60% 90% at 90% 0, rgba(75, 59, 255, 0.28), transparent 60%),
+    #07070b;
+  color: #fff;
+}
+.p11-landing .x-hero h1 {
+  font-size: clamp(2.2rem, 5vw, 3.6rem);
+  max-width: 20ch;
+  margin: 10px 0 16px;
+}
+.p11-landing .x-hero .lead {
+  color: #c9c9da;
+  font-size: 1.12rem;
+  max-width: 62ch;
+}
+.p11-landing .x-crumb {
+  font-size: 0.85rem;
+  color: #9a9ab0;
+}
+.p11-landing .x-crumb a {
+  color: #9a9ab0;
+  text-decoration: none;
+}
+.p11-landing .x-crumb b {
+  color: #fff;
+  font-weight: 600;
+}
+.p11-landing .x-cta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin-top: 26px;
+}
+.p11-landing .x-sec {
+  padding: 68px 0;
+  background: #07070b;
+  color: #fff;
+}
+.p11-landing .x-sec.alt {
+  background: #0d0d14;
+}
+.p11-landing .x-sec h2 {
+  font-size: clamp(1.6rem, 3.2vw, 2.3rem);
+  margin-bottom: 12px;
+}
+.p11-landing .x-sec .sub {
+  color: #b9b9cc;
+  max-width: 66ch;
+  margin-bottom: 28px;
+}
+.p11-landing .x-sec p.t {
+  color: #d4d4e2;
+  max-width: 70ch;
+  margin-bottom: 14px;
+}
+.p11-landing .x-gr {
+  display: grid;
+  gap: 18px;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+.p11-landing .x-gr.two {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+.p11-landing .x-gr.four {
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+}
+.p11-landing .x-card {
+  background: #12121b;
+  border: 1px solid var(--line);
+  border-radius: 18px;
+  padding: 24px;
+  color: #fff;
+  text-decoration: none;
+  display: block;
+}
+.p11-landing a.x-card:hover {
+  border-color: #b8ff1f;
+  transform: translateY(-3px);
+  transition: 0.2s;
+}
+.p11-landing .x-card h3 {
+  font-size: 1.15rem;
+  margin-bottom: 8px;
+  line-height: 1.15;
+}
+.p11-landing .x-card p {
+  color: #b9b9cc;
+  font-size: 0.95rem;
+}
+.p11-landing .x-card .m {
+  color: #b8ff1f;
+  font-weight: 800;
+  font-size: 0.9rem;
+  display: inline-block;
+  margin-top: 12px;
+}
+.p11-landing .x-card .k {
+  color: #b8ff1f;
+  font-weight: 900;
+  font-size: 0.8rem;
+  letter-spacing: 0.08em;
+}
+.p11-landing .x-list {
+  list-style: none;
+  display: grid;
+  gap: 10px;
+  max-width: 70ch;
+}
+.p11-landing .x-list li {
+  padding-left: 28px;
+  position: relative;
+  color: #e0e0ec;
+}
+.p11-landing .x-list li::before {
+  content: "✓";
+  position: absolute;
+  left: 0;
+  color: #b8ff1f;
+  font-weight: 900;
+}
+.p11-landing .x-steps {
+  counter-reset: s;
+  display: grid;
+  gap: 18px;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+.p11-landing .x-steps > div {
+  background: #12121b;
+  border: 1px solid var(--line);
+  border-radius: 18px;
+  padding: 24px;
+}
+.p11-landing .x-steps > div::before {
+  counter-increment: s;
+  content: "0" counter(s);
+  color: #b8ff1f;
+  font-weight: 900;
+  font-size: 1.6rem;
+  display: block;
+  margin-bottom: 8px;
+}
+.p11-landing .x-steps h3 {
+  font-size: 1.1rem;
+  margin-bottom: 6px;
+}
+.p11-landing .x-steps p {
+  color: #b9b9cc;
+  font-size: 0.95rem;
+}
+.p11-landing .x-close {
+  padding: 72px 0;
+  background:
+    radial-gradient(60% 100% at 50% 0, rgba(75, 59, 255, 0.3), transparent 70%),
+    #0a0a10;
+  color: #fff;
+  text-align: center;
+}
+.p11-landing .x-close h2 {
+  font-size: clamp(1.7rem, 3.6vw, 2.6rem);
+  max-width: 22ch;
+  margin: 0 auto 12px;
+}
+.p11-landing .x-close p {
+  color: #c9c9da;
+  max-width: 56ch;
+  margin: 0 auto 22px;
+}
+.p11-landing .x-close .x-cta {
+  justify-content: center;
+}
+.p11-landing .x-close small {
+  display: block;
+  margin-top: 16px;
+  color: #9a9ab0;
+}
+.p11-landing .x-note {
+  background: #14141d;
+  border-left: 3px solid #b8ff1f;
+  border-radius: 10px;
+  padding: 16px 18px;
+  color: #d4d4e2;
+  max-width: 70ch;
+  margin: 18px 0;
+}
+.p11-landing .x-story {
+  max-width: 70ch;
+}
+.p11-landing .x-story p {
+  color: #d4d4e2;
+  margin-bottom: 16px;
+  font-size: 1.05rem;
+}
+.p11-landing .x-story h3 {
+  margin: 26px 0 8px;
+  font-size: 1.3rem;
+}
+.p11-landing .x-pr {
+  font-size: 0.95rem;
+  color: #b9b9cc;
+  margin: 14px 0;
+}
+.p11-landing .x-pr b {
+  color: #fff;
+  font-size: 1.5rem;
+}
+.p11-landing .x-form {
+  max-width: 560px;
+  display: grid;
+  gap: 14px;
+}
+.p11-landing .x-form label {
+  display: grid;
+  gap: 6px;
+  font-weight: 600;
+  font-size: 0.92rem;
+}
+.p11-landing .x-form .fi {
+  width: 100%;
+}
+.p11-landing .x-note2 {
+  font-size: 0.82rem;
+  color: #9a9ab0;
+}
+.p11-landing .x-nlist {
+  display: grid;
+  gap: 18px;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+.p11-landing .x-nlist a {
+  background: #12121b;
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  overflow: hidden;
+  text-decoration: none;
+  color: #fff;
+  display: block;
+}
+.p11-landing .x-nlist img {
+  width: 100%;
+  height: auto;
+  aspect-ratio: 1200 / 630;
+  object-fit: cover;
+  display: block;
+  background: #1a1a26;
+}
+.p11-landing .x-nlist div {
+  padding: 18px;
+}
+.p11-landing .x-nlist small {
+  color: #b8ff1f;
+  font-weight: 800;
+  text-transform: uppercase;
+  font-size: 0.72rem;
+  letter-spacing: 0.08em;
+}
+.p11-landing .x-nlist h3 {
+  font-size: 1.05rem;
+  margin: 6px 0;
+  line-height: 1.2;
+}
+.p11-landing .x-nlist p {
+  color: #b9b9cc;
+  font-size: 0.9rem;
+}
+.p11-landing .x-tabs {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+  margin-bottom: 24px;
+}
+.p11-landing .x-tabs a {
+  border: 1px solid var(--line);
+  color: #fff;
+  text-decoration: none;
+  padding: 8px 14px;
+  border-radius: 99px;
+  font-size: 0.88rem;
+  font-weight: 600;
+}
+.p11-landing .x-tabs a.on {
+  background: #b8ff1f;
+  color: #07070b;
+  border-color: #b8ff1f;
+}
+.p11-landing .x-art {
+  max-width: 720px;
+  margin: 0 auto;
+}
+.p11-landing .x-art img.cov {
+  width: 100%;
+  height: auto;
+  border-radius: 16px;
+  margin: 18px 0;
+  aspect-ratio: 1200 / 630;
+  object-fit: cover;
+}
+.p11-landing .x-art p {
+  color: #d4d4e2;
+  margin-bottom: 16px;
+  font-size: 1.05rem;
+}
+.p11-landing .x-art h2 {
+  font-size: 1.5rem;
+  margin: 26px 0 10px;
+}
+.p11-landing .x-art .src {
+  color: #9a9ab0;
+  font-size: 0.9rem;
+}
+.p11-landing .x-stats {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 18px;
+  margin-top: 34px;
+}
+.p11-landing .x-stat {
+  background: #12121b;
+  border: 1px solid #23233a;
+  border-radius: 18px;
+  padding: 26px;
+  position: relative;
+  overflow: hidden;
+}
+.p11-landing .x-stat::before {
+  content: "";
+  position: absolute;
+  right: -30px;
+  top: -30px;
+  width: 110px;
+  height: 110px;
+  background: #4b3bff;
+  opacity: 0.35;
+  transform: rotate(45deg);
+}
+.p11-landing .x-stat b {
+  display: block;
+  font-size: clamp(2rem, 4.4vw, 3rem);
+  line-height: 1;
+  color: #b8ff1f;
+  font-weight: 900;
+  position: relative;
+}
+.p11-landing .x-stat span {
+  display: block;
+  margin-top: 10px;
+  color: #d6d6e6;
+  font-weight: 600;
+  position: relative;
+}
+.p11-landing .x-stat small {
+  display: block;
+  margin-top: 8px;
+  color: #9a9ab5;
+  position: relative;
+}
+.p11-landing .x-flow {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 0;
+  margin-top: 22px;
+}
+.p11-landing .x-flow > div {
+  padding: 22px;
+  border: 1px solid #23233a;
+  background: #0d0d14;
+}
+.p11-landing .x-flow > div:nth-child(2) {
+  background: #12121b;
+}
+.p11-landing .x-flow > div:nth-child(3) {
+  background: #1a1650;
+  border-color: #4b3bff;
+}
+.p11-landing .x-flow h4 {
+  color: #b8ff1f;
+  font-size: 0.8rem;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  margin-bottom: 8px;
+}
+.p11-landing .x-cs {
+  margin-top: 34px;
+}
+.p11-landing .x-cs h3 {
+  font-size: 1.4rem;
+  margin-bottom: 6px;
+}
+.p11-landing .x-diag {
+  height: 10px;
+  background: linear-gradient(100deg, #b8ff1f 0 30%, #4b3bff 30% 100%);
+  clip-path: polygon(0 0, 100% 0, 98% 100%, 0 100%);
+  margin: 0 0 -1px;
+}
+
+@media (max-width: 900px) {
+  .p11-landing .x-gr,
+  .p11-landing .x-gr.four,
+  .p11-landing .x-steps,
+  .p11-landing .x-nlist {
+    grid-template-columns: 1fr 1fr;
+  }
+}
+
+@media (max-width: 800px) {
+  .p11-landing .x-stats,
+  .p11-landing .x-flow {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (max-width: 600px) {
+  .p11-landing .x-gr,
+  .p11-landing .x-gr.two,
+  .p11-landing .x-gr.four,
+  .p11-landing .x-steps,
+  .p11-landing .x-nlist {
+    grid-template-columns: 1fr;
+  }
+  .p11-landing .x-hero {
+    padding: 48px 0 40px;
+  }
+  .p11-landing .x-sec {
+    padding: 48px 0;
+  }
+}
