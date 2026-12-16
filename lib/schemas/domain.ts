@@ -133,6 +133,9 @@ export const clientInputSchema = z.object({
     .union([z.literal(""), z.enum(["0", "1", "2", "3", "4", "5", "6"])])
     .optional(),
   services: optionalTrimmedString(1000),
+  planId: z.string().trim().max(128).optional(),
+  planName: optionalTrimmedString(160),
+  planCustomDetail: optionalTrimmedString(1000),
   agreementUrl: clientAgreementUrlSchema,
   notes: optionalTrimmedString(2000),
   terms: z.array(clientTermSchema).default([]),
