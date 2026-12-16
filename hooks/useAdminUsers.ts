@@ -58,6 +58,7 @@ export function useAdminUsers() {
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [emailNotice, setEmailNotice] = useState<string | null>(null);
   const [modalError, setModalError] = useState<string | null>(null);
   const [modalOpen, setModalOpen] = useState(false);
   const [editingUser, setEditingUser] = useState<UserProfileRecord | null>(
@@ -170,10 +171,25 @@ export function useAdminUsers() {
             await readApiError(response, USERS_ADMIN_COPY.saveError)
           );
         }
-        const payload = (await response.json()) as AdminUserMutationResponse;
+        const payload = (await response.json()) as AdminUserMutationResponse & {
+          emailSent?: boolean;
+          emailSkipped?: boolean;
+          emailWarning?: string;
+        };
         setUsers((prev) => [payload.user, ...prev]);
         setModalOpen(false);
-        showToast(USERS_ADMIN_COPY.createSuccess);
+        if (payload.emailSent) {
+          setEmailNotice(null);
+          showToast("Usuario creado y correo de bienvenida enviado.");
+        } else if (payload.emailWarning) {
+          setEmailNotice(
+            `Usuario creado, pero no se pudo enviar el correo de bienvenida: ${payload.emailWarning}`
+          );
+          showToast(USERS_ADMIN_COPY.createSuccess);
+        } else {
+          setEmailNotice(null);
+          showToast(USERS_ADMIN_COPY.createSuccess);
+        }
       } catch (err) {
         setModalError(
           err instanceof Error ? err.message : USERS_ADMIN_COPY.saveError
@@ -276,6 +292,8 @@ export function useAdminUsers() {
     loading,
     saving,
     error,
+    emailNotice,
+    dismissEmailNotice: () => setEmailNotice(null),
     modalError,
     modalOpen,
     editingUser,

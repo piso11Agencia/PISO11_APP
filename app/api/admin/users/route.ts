@@ -1,4 +1,5 @@
 import { NextResponse } from "next/server";
+import { sendUserWelcomeEmail } from "@/lib/email/resend";
 import { getAdminAuth, getAdminDb } from "@/lib/firebase-admin";
 import { AssignmentError, replaceUserAssignments } from "@/lib/rbac/assignments";
 import { createAdminUserSchema } from "@/lib/schemas/auth";
@@ -75,8 +76,24 @@ export async function POST(request: Request) {
         { actorId: actor.userId, profile }
       );
 
+      const emailResult = await sendUserWelcomeEmail({
+        name,
+        email,
+        role,
+      }).catch((emailErr: unknown) => ({
+        emailSent: false,
+        emailWarning:
+          emailErr instanceof Error
+            ? emailErr.message
+            : "No se pudo enviar el correo de bienvenida.",
+      }));
+
       return NextResponse.json(
-        { ok: true, user: { ...profile, assignedClientIds: finalIds } },
+        {
+          ok: true,
+          user: { ...profile, assignedClientIds: finalIds },
+          ...emailResult,
+        },
         { status: 201 }
       );
     } catch (err: unknown) {

@@ -2,6 +2,8 @@
 
 import { useState, type FormEvent } from "react";
 import { useDashboard } from "@/components/dashboard/DashboardProvider";
+import { OTHER_PLAN_VALUE } from "@/constants/dashboard";
+import { useServicePlans } from "@/hooks/useServicePlans";
 import { stOf, termAt, termsOf, todayStr, ymEnd } from "@/lib/dashboard/calculations";
 import {
   addClientTerm,
@@ -15,6 +17,7 @@ import {
   saveExpense,
   savePayment,
 } from "@/lib/firebase/firestore";
+import { getFirebaseAuth } from "@/lib/firebase/client";
 import {
   campaignInputSchema,
   clientInputSchema,
@@ -145,10 +148,12 @@ export function useFxRateForm() {
 export function useClientForm(client?: ClientRecord) {
   const { showToast, closeFormModal, closeFicha, openFicha, askConfirm } =
     useDashboard();
+  const { plans, activePlans, loading: plansLoading } = useServicePlans();
   const isCreate = !client;
 
   const [name, setName] = useState(client?.name ?? "");
   const [contact, setContact] = useState(client?.contact ?? "");
+  const [email, setEmail] = useState(client?.email ?? "");
   const [phone, setPhone] = useState(client?.phone ?? "");
   const [origin, setOrigin] = useState<string>(client?.origin ?? "");
   const [status, setStatus] = useState(client?.status ?? "nuevo");
@@ -167,11 +172,63 @@ export function useClientForm(client?: ClientRecord) {
   >(client?.payWeekday ?? "");
   const [fee, setFee] = useState("");
   const [cycle, setCycle] = useState<Cycle>("mensual");
+  const [planId, setPlanId] = useState(client?.planId ?? "");
+  const [planName, setPlanName] = useState(client?.planName ?? "");
+  const [planCustomDetail, setPlanCustomDetail] = useState(
+    client?.planCustomDetail ?? ""
+  );
   const [services, setServices] = useState(client?.services ?? "");
   const [agreementUrl, setAgreementUrl] = useState(client?.agreementUrl ?? "");
   const [notes, setNotes] = useState(client?.notes ?? "");
   const [error, setError] = useState<string | null>(null);
   const [saving, setSaving] = useState(false);
+
+  const inactiveSelectedPlan = (() => {
+    if (!planId || planId === OTHER_PLAN_VALUE) return null;
+    if (activePlans.some((p) => p.id === planId)) return null;
+    const found = plans.find((p) => p.id === planId);
+    if (found) {
+      return { id: found.id, label: `${found.name} (Inactivo)` };
+    }
+    return {
+      id: planId,
+      label: planName
+        ? `${planName}${plansLoading ? "" : " (No disponible)"}`
+        : planId,
+    };
+  })();
+
+  const handlePlanChange = (nextPlanId: string) => {
+    if (nextPlanId === "") {
+      setPlanId("");
+      setPlanName("");
+      setPlanCustomDetail("");
+      return;
+    }
+    if (nextPlanId === OTHER_PLAN_VALUE) {
+      setPlanId(OTHER_PLAN_VALUE);
+      setPlanName("Otros");
+      return;
+    }
+    const selected = plans.find((p) => p.id === nextPlanId);
+    if (!selected) return;
+
+    setPlanId(selected.id);
+    setPlanName(selected.name);
+    setPlanCustomDetail("");
+
+    if (isCreate) {
+      if (
+        selected.suggestedCurrency === "ARS" ||
+        selected.suggestedCurrency === "USD"
+      ) {
+        setCurrency(selected.suggestedCurrency);
+      }
+      if (selected.referencePrice != null && fee.trim() === "") {
+        setFee(String(selected.referencePrice));
+      }
+    }
+  };
 
   const handleSubmit = async (e: FormEvent) => {
     e.preventDefault();
@@ -185,6 +242,7 @@ export function useClientForm(client?: ClientRecord) {
     const basePayload = {
       name,
       contact,
+      email,
       phone,
       origin,
       status,
@@ -193,6 +251,9 @@ export function useClientForm(client?: ClientRecord) {
       endDate,
       payDay: parsedPayDay,
       payWeekday,
+      planId: planId.trim(),
+      planName: planName.trim(),
+      planCustomDetail: planId === OTHER_PLAN_VALUE ? planCustomDetail : "",
       services,
       agreementUrl: agreementUrl.trim(),
       notes,
@@ -222,7 +283,50 @@ export function useClientForm(client?: ClientRecord) {
           fee: feeNum,
           cycle,
         });
-        showToast("Cliente creado");
+
+        let toastText = "Cliente creado";
+        if (email.trim()) {
+          try {
+            const currentUser = getFirebaseAuth().currentUser;
+            const token = currentUser ? await currentUser.getIdToken() : null;
+            if (token) {
+              const res = await fetch("/api/clients/welcome", {
+                method: "POST",
+                headers: {
+                  "Content-Type": "application/json",
+                  Authorization: `Bearer ${token}`,
+                },
+                body: JSON.stringify({
+                  clientId: newId,
+                  name: name.trim(),
+                  email: email.trim(),
+                  contact: contact.trim() || undefined,
+                  planName: planName.trim() || undefined,
+                }),
+              });
+              const json = (await res.json().catch(() => null)) as {
+                ok?: boolean;
+                emailSent?: boolean;
+                emailSkipped?: boolean;
+                emailWarning?: string;
+              } | null;
+
+              if (res.ok && json?.ok) {
+                if (json.emailSent) {
+                  toastText = "Cliente creado y correo enviado";
+                } else if (json.emailWarning) {
+                  toastText = `Cliente creado (aviso: ${json.emailWarning})`;
+                }
+              } else {
+                toastText = "Cliente creado (aviso: no se pudo enviar el correo)";
+              }
+            }
+          } catch {
+            toastText = "Cliente creado (aviso: no se pudo enviar el correo)";
+          }
+        }
+
+        showToast(toastText);
         closeFormModal();
         openFicha(newId);
       } catch (err) {
@@ -271,6 +375,8 @@ export function useClientForm(client?: ClientRecord) {
     setName,
     contact,
     setContact,
+    email,
+    setEmail,
     phone,
     setPhone,
     origin,
@@ -291,6 +397,13 @@ export function useClientForm(client?: ClientRecord) {
     setFee,
     cycle,
     setCycle,
+    planId,
+    planCustomDetail,
+    setPlanCustomDetail,
+    handlePlanChange,
+    activePlans,
+    inactiveSelectedPlan,
+    plansLoading,
     services,
     setServices,
     agreementUrl,

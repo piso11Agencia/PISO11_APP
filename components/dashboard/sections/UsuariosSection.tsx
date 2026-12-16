@@ -13,6 +13,8 @@ export function UsuariosSection() {
     loading,
     saving,
     error,
+    emailNotice,
+    dismissEmailNotice,
     modalError,
     modalOpen,
     editingUser,
@@ -38,6 +40,28 @@ export function UsuariosSection() {
           </button>
         </div>
       </div>
+
+      {emailNotice && (
+        <div
+          className="note"
+          role="status"
+          style={{
+            display: "flex",
+            alignItems: "center",
+            justifyContent: "space-between",
+            gap: 12,
+          }}
+        >
+          <span>{emailNotice}</span>
+          <button
+            type="button"
+            className="btn sm"
+            onClick={dismissEmailNotice}
+          >
+            Cerrar
+          </button>
+        </div>
+      )}
 
       {error && (
         <div className="note bad" role="alert">

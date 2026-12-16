@@ -9,6 +9,7 @@ import {
   CURRENCY_LABELS,
   SERVICE_CURRENCIES,
 } from "@/constants/brand-workspace";
+import { OTHER_PLAN_VALUE } from "@/constants/dashboard";
 import { SERVICE_CONTRACT_ADMIN_FIELDS } from "@/constants/workspace-sheets";
 import { calculateServiceTotalsByCurrency } from "@/lib/brands/service-totals";
 import type {
@@ -17,9 +18,11 @@ import type {
   ServiceContractItem,
   ServiceCurrency,
 } from "@/types/brand-workspace";
+import type { ServicePlanRecord } from "@/types/service-plans";
 
 interface ServicesContractViewProps {
   serviceContract: ServiceContractData;
+  catalogPlans?: ServicePlanRecord[];
   canEdit: boolean;
   selectedPdfBlocks: PdfBlockSelection;
   onTogglePdfBlock: (key: string) => void;
@@ -31,6 +34,7 @@ interface ServicesContractViewProps {
 
 export function ServicesContractView({
   serviceContract,
+  catalogPlans = [],
   canEdit,
   selectedPdfBlocks,
   onTogglePdfBlock,
@@ -131,93 +135,185 @@ export function ServicesContractView({
                 </tr>
               </thead>
               <tbody className="divide-y divide-white/10">
-                {serviceContract.items.map((item) => (
-                  <tr key={item.id} className="align-top">
-                    <td className="p-2">
-                      <input
-                        type="text"
-                        value={item.name}
-                        onChange={(e) =>
-                          onUpdateItem(item.id, { name: e.target.value })
-                        }
-                        disabled={!canEdit}
-                        placeholder="Ej: Gestión Meta Ads"
-                        className="w-full rounded-lg border border-white/15 bg-[#0b0b12] px-2.5 py-1.5 text-sm text-[#f4f4f8] placeholder:text-[#b4b4c4]/45 focus:border-[#b8ff1f] focus:outline-none disabled:bg-[#101017] disabled:text-[#b4b4c4]/70"
-                      />
-                    </td>
-                    <td className="p-2">
-                      <input
-                        type="text"
-                        value={item.period}
-                        onChange={(e) =>
-                          onUpdateItem(item.id, { period: e.target.value })
-                        }
-                        disabled={!canEdit}
-                        placeholder="Mensual"
-                        className="w-full rounded-lg border border-white/15 bg-[#0b0b12] px-2.5 py-1.5 text-sm text-[#f4f4f8] placeholder:text-[#b4b4c4]/45 focus:border-[#b8ff1f] focus:outline-none disabled:bg-[#101017] disabled:text-[#b4b4c4]/70"
-                      />
-                    </td>
-                    <td className="p-2">
-                      <select
-                        value={item.currency}
-                        onChange={(e) =>
-                          onUpdateItem(item.id, {
-                            currency: e.target.value as ServiceCurrency,
-                          })
-                        }
-                        disabled={!canEdit}
-                        className="w-full rounded-lg border border-white/15 bg-[#0b0b12] px-2 py-1.5 text-sm text-[#f4f4f8] focus:border-[#b8ff1f] focus:outline-none disabled:bg-[#101017] disabled:text-[#b4b4c4]/70"
-                      >
-                        {SERVICE_CURRENCIES.map((curr) => (
-                          <option key={curr} value={curr} className="bg-[#101017] text-[#f4f4f8]">
-                            {CURRENCY_LABELS[curr]}
-                          </option>
-                        ))}
-                      </select>
-                    </td>
-                    <td className="p-2">
-                      <input
-                        type="number"
-                        min={0}
-                        step="0.01"
-                        value={Number.isFinite(item.amount) ? item.amount : 0}
-                        onChange={(e) => {
-                          const parsed = Number.parseFloat(e.target.value);
-                          onUpdateItem(item.id, {
-                            amount: Number.isFinite(parsed) && parsed >= 0 ? parsed : 0,
-                          });
-                        }}
-                        disabled={!canEdit}
-                        className="w-full rounded-lg border border-white/15 bg-[#0b0b12] px-2.5 py-1.5 text-right text-sm tabular-nums text-[#f4f4f8] focus:border-[#b8ff1f] focus:outline-none disabled:bg-[#101017] disabled:text-[#b4b4c4]/70"
-                      />
-                    </td>
-                    <td className="p-2">
-                      <input
-                        type="text"
-                        value={item.notes ?? ""}
-                        onChange={(e) =>
-                          onUpdateItem(item.id, { notes: e.target.value })
-                        }
-                        disabled={!canEdit}
-                        placeholder="Opcional"
-                        className="w-full rounded-lg border border-white/15 bg-[#0b0b12] px-2.5 py-1.5 text-sm text-[#f4f4f8] placeholder:text-[#b4b4c4]/45 focus:border-[#b8ff1f] focus:outline-none disabled:bg-[#101017] disabled:text-[#b4b4c4]/70"
-                      />
-                    </td>
-                    {canEdit && (
-                      <td className="p-2 text-right">
-                        <button
-                          type="button"
-                          onClick={() => onRemoveItem(item.id)}
-                          className="inline-flex items-center gap-1 rounded-lg border border-transparent bg-transparent px-2 py-1.5 text-xs font-medium text-[#ff8fae] transition hover:bg-[#441526]"
-                          title="Eliminar servicio"
-                        >
-                          <TrashIcon />
-                          Quitar
-                        </button>
+                {serviceContract.items.map((item) => {
+                  const matchedPlan = item.catalogPlanId
+                    ? catalogPlans.find((plan) => plan.id === item.catalogPlanId)
+                    : undefined;
+                  const selectValue =
+                    item.catalogPlanId === OTHER_PLAN_VALUE
+                      ? OTHER_PLAN_VALUE
+                      : matchedPlan
+                        ? matchedPlan.id
+                        : !item.catalogPlanId && !item.name.trim()
+                          ? ""
+                          : OTHER_PLAN_VALUE;
+
+                  return (
+                    <tr key={item.id} className="align-top">
+                      <td className="p-2">
+                        <div className="space-y-1.5">
+                          <select
+                            value={selectValue}
+                            onChange={(e) => {
+                              const nextValue = e.target.value;
+                              if (nextValue === "") {
+                                onUpdateItem(item.id, {
+                                  catalogPlanId: "",
+                                  name: "",
+                                });
+                                return;
+                              }
+                              if (nextValue === OTHER_PLAN_VALUE) {
+                                onUpdateItem(item.id, {
+                                  catalogPlanId: OTHER_PLAN_VALUE,
+                                  name:
+                                    selectValue === OTHER_PLAN_VALUE
+                                      ? item.name
+                                      : "",
+                                });
+                                return;
+                              }
+                              const selectedPlan = catalogPlans.find(
+                                (plan) => plan.id === nextValue
+                              );
+                              if (!selectedPlan) return;
+                              onUpdateItem(item.id, {
+                                catalogPlanId: selectedPlan.id,
+                                name: selectedPlan.name,
+                                period: selectedPlan.suggestedPeriod || item.period,
+                                currency:
+                                  selectedPlan.suggestedCurrency ||
+                                  item.currency,
+                                amount: selectedPlan.referencePrice ?? null,
+                              });
+                            }}
+                            disabled={!canEdit}
+                            className="w-full rounded-lg border border-white/15 bg-[#0b0b12] px-2.5 py-1.5 text-sm text-[#f4f4f8] focus:border-[#b8ff1f] focus:outline-none disabled:bg-[#101017] disabled:text-[#b4b4c4]/70"
+                          >
+                            <option
+                              value=""
+                              className="bg-[#101017] text-[#b4b4c4]"
+                            >
+                              Seleccionar servicio…
+                            </option>
+                            {catalogPlans.map((plan) => (
+                              <option
+                                key={plan.id}
+                                value={plan.id}
+                                className="bg-[#101017] text-[#f4f4f8]"
+                              >
+                                {plan.name}
+                              </option>
+                            ))}
+                            <option
+                              value={OTHER_PLAN_VALUE}
+                              className="bg-[#101017] text-[#f4f4f8]"
+                            >
+                              Otros (personalizado)
+                            </option>
+                          </select>
+
+                          {selectValue === OTHER_PLAN_VALUE && (
+                            <input
+                              type="text"
+                              value={item.name}
+                              onChange={(e) =>
+                                onUpdateItem(item.id, {
+                                  catalogPlanId: OTHER_PLAN_VALUE,
+                                  name: e.target.value,
+                                })
+                              }
+                              disabled={!canEdit}
+                              placeholder="Nombre del servicio personalizado"
+                              className="w-full rounded-lg border border-white/15 bg-[#0b0b12] px-2.5 py-1.5 text-sm text-[#f4f4f8] placeholder:text-[#b4b4c4]/45 focus:border-[#b8ff1f] focus:outline-none disabled:bg-[#101017] disabled:text-[#b4b4c4]/70"
+                            />
+                          )}
+                        </div>
                       </td>
-                    )}
-                  </tr>
-                ))}
+                      <td className="p-2">
+                        <input
+                          type="text"
+                          value={item.period}
+                          onChange={(e) =>
+                            onUpdateItem(item.id, { period: e.target.value })
+                          }
+                          disabled={!canEdit}
+                          placeholder="Mensual"
+                          className="w-full rounded-lg border border-white/15 bg-[#0b0b12] px-2.5 py-1.5 text-sm text-[#f4f4f8] placeholder:text-[#b4b4c4]/45 focus:border-[#b8ff1f] focus:outline-none disabled:bg-[#101017] disabled:text-[#b4b4c4]/70"
+                        />
+                      </td>
+                      <td className="p-2">
+                        <select
+                          value={item.currency}
+                          onChange={(e) =>
+                            onUpdateItem(item.id, {
+                              currency: e.target.value as ServiceCurrency,
+                            })
+                          }
+                          disabled={!canEdit}
+                          className="w-full rounded-lg border border-white/15 bg-[#0b0b12] px-2 py-1.5 text-sm text-[#f4f4f8] focus:border-[#b8ff1f] focus:outline-none disabled:bg-[#101017] disabled:text-[#b4b4c4]/70"
+                        >
+                          {SERVICE_CURRENCIES.map((curr) => (
+                            <option
+                              key={curr}
+                              value={curr}
+                              className="bg-[#101017] text-[#f4f4f8]"
+                            >
+                              {CURRENCY_LABELS[curr]}
+                            </option>
+                          ))}
+                        </select>
+                      </td>
+                      <td className="p-2">
+                        <input
+                          type="number"
+                          min={0}
+                          step="0.01"
+                          value={item.amount ?? ""}
+                          placeholder="Opcional"
+                          onChange={(e) => {
+                            const raw = e.target.value.trim();
+                            if (raw === "") {
+                              onUpdateItem(item.id, { amount: null });
+                              return;
+                            }
+                            const parsed = Number.parseFloat(raw);
+                            if (Number.isFinite(parsed) && parsed >= 0) {
+                              onUpdateItem(item.id, { amount: parsed });
+                            }
+                          }}
+                          disabled={!canEdit}
+                          className="w-full rounded-lg border border-white/15 bg-[#0b0b12] px-2.5 py-1.5 text-right text-sm tabular-nums text-[#f4f4f8] placeholder:text-[#b4b4c4]/45 focus:border-[#b8ff1f] focus:outline-none disabled:bg-[#101017] disabled:text-[#b4b4c4]/70"
+                        />
+                      </td>
+                      <td className="p-2">
+                        <input
+                          type="text"
+                          value={item.notes ?? ""}
+                          onChange={(e) =>
+                            onUpdateItem(item.id, { notes: e.target.value })
+                          }
+                          disabled={!canEdit}
+                          placeholder="Opcional"
+                          className="w-full rounded-lg border border-white/15 bg-[#0b0b12] px-2.5 py-1.5 text-sm text-[#f4f4f8] placeholder:text-[#b4b4c4]/45 focus:border-[#b8ff1f] focus:outline-none disabled:bg-[#101017] disabled:text-[#b4b4c4]/70"
+                        />
+                      </td>
+                      {canEdit && (
+                        <td className="p-2 text-right">
+                          <button
+                            type="button"
+                            onClick={() => onRemoveItem(item.id)}
+                            className="inline-flex items-center gap-1 rounded-lg border border-transparent bg-transparent px-2 py-1.5 text-xs font-medium text-[#ff8fae] transition hover:bg-[#441526]"
+                            title="Eliminar servicio"
+                          >
+                            <TrashIcon />
+                            Quitar
+                          </button>
+                        </td>
+                      )}
+                    </tr>
+                  );
+                })}
               </tbody>
             </table>
           </div>

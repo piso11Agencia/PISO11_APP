@@ -120,6 +120,12 @@ export const clientInputSchema = z.object({
     .min(1, "El nombre del cliente es obligatorio.")
     .max(160, "Máximo 160 caracteres."),
   contact: optionalTrimmedString(160),
+  email: z
+    .union([
+      z.literal(""),
+      z.string().trim().email("Revisá que el mail del cliente esté bien escrito."),
+    ])
+    .optional(),
   phone: optionalTrimmedString(60),
   origin: z
     .union([z.enum(CLIENT_ORIGINS), z.literal(""), z.string().trim().max(80)])
@@ -133,6 +139,9 @@ export const clientInputSchema = z.object({
     .union([z.literal(""), z.enum(["0", "1", "2", "3", "4", "5", "6"])])
     .optional(),
   services: optionalTrimmedString(1000),
+  planId: z.string().trim().max(128).optional(),
+  planName: optionalTrimmedString(160),
+  planCustomDetail: optionalTrimmedString(1000),
   agreementUrl: clientAgreementUrlSchema,
   notes: optionalTrimmedString(2000),
   terms: z.array(clientTermSchema).default([]),

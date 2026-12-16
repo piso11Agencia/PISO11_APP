@@ -20,6 +20,12 @@ export const DASHBOARD_TABS: DashboardTabItem[] = [
     moduleKey: "marcas",
   },
   {
+    key: "planes",
+    href: "/gestion/planes",
+    label: "Planes y Servicios",
+    moduleKey: "planes",
+  },
+  {
     key: "chat",
     href: "/gestion/chat",
     label: "Chat IA",
@@ -143,6 +149,7 @@ export const WEEKDAY_OPTIONS: Array<{
 export const ROUTES_WITHOUT_MONTH_NAV = new Set<string>([
   "/gestion/clientes",
   "/gestion/marcas",
+  "/gestion/planes",
   "/gestion/chat",
   "/gestion/proyeccion",
   "/gestion/informe",
@@ -150,6 +157,8 @@ export const ROUTES_WITHOUT_MONTH_NAV = new Set<string>([
   "/gestion/usuarios",
   "/gestion/roles",
 ]);
+
+export const OTHER_PLAN_VALUE = "__other__";
 
 
 export const ROLE_LABELS: Record<UserRole, string> = {

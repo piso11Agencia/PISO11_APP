@@ -4,6 +4,7 @@ export const MODULE_KEYS = [
   "dashboard",
   "clientes",
   "marcas",
+  "planes",
   "cobranzas",
   "gastos",
   "costos",

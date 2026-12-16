@@ -1,6 +1,6 @@
 "use client";
 
-import { WEEKDAY_OPTIONS } from "@/constants/dashboard";
+import { OTHER_PLAN_VALUE, WEEKDAY_OPTIONS } from "@/constants/dashboard";
 import { useClientForm } from "@/hooks/useDashboardForms";
 import { CICLOS, ESTADOS } from "@/lib/dashboard/calculations";
 import {
@@ -25,6 +25,8 @@ export function ClientFormModal({ client }: ClientFormModalProps) {
     setName,
     contact,
     setContact,
+    email,
+    setEmail,
     phone,
     setPhone,
     origin,
@@ -45,6 +47,13 @@ export function ClientFormModal({ client }: ClientFormModalProps) {
     setFee,
     cycle,
     setCycle,
+    planId,
+    planCustomDetail,
+    setPlanCustomDetail,
+    handlePlanChange,
+    activePlans,
+    inactiveSelectedPlan,
+    plansLoading,
     services,
     setServices,
     agreementUrl,
@@ -95,6 +104,16 @@ export function ClientFormModal({ client }: ClientFormModalProps) {
           <label className="fld">
             <span>Teléfono / WhatsApp</span>
             <input value={phone} onChange={(e) => setPhone(e.target.value)} />
+          </label>
+
+          <label className="fld">
+            <span>Email</span>
+            <input
+              type="email"
+              placeholder="Opcional · para bienvenida por correo"
+              value={email}
+              onChange={(e) => setEmail(e.target.value)}
+            />
           </label>
 
           <label className="fld">
@@ -223,6 +242,45 @@ export function ClientFormModal({ client }: ClientFormModalProps) {
                 </select>
               </label>
             </>
+          )}
+
+          <label className="fld full">
+            <span>Plan / Servicio</span>
+            <select
+              value={planId}
+              onChange={(e) => handlePlanChange(e.target.value)}
+            >
+              <option value="">
+                {plansLoading ? "Cargando planes…" : "Sin plan asignado"}
+              </option>
+              {activePlans.map((plan) => (
+                <option key={plan.id} value={plan.id}>
+                  {plan.name} · {plan.category}
+                </option>
+              ))}
+              {inactiveSelectedPlan && (
+                <option value={inactiveSelectedPlan.id}>
+                  {inactiveSelectedPlan.label}
+                </option>
+              )}
+              <option value={OTHER_PLAN_VALUE}>
+                Otros (acuerdo especial / canje / intercambio)
+              </option>
+            </select>
+          </label>
+
+          {planId === OTHER_PLAN_VALUE && (
+            <label className="fld full">
+              <span>
+                Detalle personalizado (acuerdo especial / canje / intercambio)
+              </span>
+              <textarea
+                rows={2}
+                placeholder="Ej: canje por producto, acuerdo híbrido o servicio a medida"
+                value={planCustomDetail}
+                onChange={(e) => setPlanCustomDetail(e.target.value)}
+              />
+            </label>
           )}
 
           <label className="fld full">

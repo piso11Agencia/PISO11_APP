@@ -32,6 +32,11 @@ export const serviceContractItemSchema = z.object({
     .trim()
     .min(1, "El identificador del servicio es obligatorio.")
     .max(128, "El identificador del servicio es demasiado largo."),
+  catalogPlanId: z
+    .string()
+    .trim()
+    .max(128, "El identificador del plan no puede superar los 128 caracteres.")
+    .optional(),
   name: z
     .string()
     .trim()
@@ -44,7 +49,9 @@ export const serviceContractItemSchema = z.object({
     .max(
       MAX_SERVICE_AMOUNT,
       `El importe no puede superar ${MAX_SERVICE_AMOUNT.toLocaleString("es-AR")}.`
-    ),
+    )
+    .nullable()
+    .optional(),
   currency: serviceCurrencySchema,
   period: z
     .string()

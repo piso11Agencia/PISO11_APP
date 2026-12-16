@@ -124,3 +124,43 @@ export function getBootstrapSecret(): string | null {
   }
   return parsed.data;
 }
+
+const DEFAULT_APP_URL = "https://piso-11.vercel.app";
+
+export const emailServerEnvSchema = z.object({
+  apiKey: nonPlaceholderString("RESEND_API_KEY"),
+  fromEmail: nonPlaceholderString("RESEND_FROM_EMAIL"),
+  appUrl: z
+    .string()
+    .trim()
+    .url("NEXT_PUBLIC_APP_URL debe ser una URL válida.")
+    .default(DEFAULT_APP_URL)
+    .transform((url) => url.replace(/\/+$/, "")),
+});
+
+export type EmailServerEnv = z.infer<typeof emailServerEnvSchema>;
+
+/**
+ * Lee la configuración de correo Resend en servidor sin lanzar excepciones
+ * cuando faltan variables o contienen placeholders de ejemplo.
+ */
+export function getEmailServerEnv(): EmailServerEnv | null {
+  const rawApiKey = process.env.RESEND_API_KEY?.trim() ?? "";
+  const rawFromEmail =
+    process.env.RESEND_FROM_EMAIL?.trim() ||
+    process.env.CONTACT_FROM_EMAIL?.trim() ||
+    "";
+  const rawAppUrl = process.env.NEXT_PUBLIC_APP_URL?.trim() || DEFAULT_APP_URL;
+
+  const parsed = emailServerEnvSchema.safeParse({
+    apiKey: rawApiKey,
+    fromEmail: rawFromEmail,
+    appUrl: rawAppUrl,
+  });
+
+  if (!parsed.success) {
+    return null;
+  }
+
+  return parsed.data;
+}

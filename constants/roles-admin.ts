@@ -21,6 +21,7 @@ export const MODULE_LABELS: Record<ModuleKey, string> = {
   dashboard: "Inicio",
   clientes: "Clientes",
   marcas: "Marcas / Workspaces",
+  planes: "Planes y Servicios",
   cobranzas: "Cobranzas",
   gastos: "Gastos",
   costos: "Proyección e Informe",

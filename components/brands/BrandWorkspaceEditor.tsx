@@ -21,6 +21,7 @@ import {
   createDefaultSheetData,
 } from "@/constants/workspace-sheets";
 import { useBrandWorkspaceEditor } from "@/hooks/useBrandWorkspaceEditor";
+import { useServicePlans } from "@/hooks/useServicePlans";
 import type { BrandWorkspaceEditorProps } from "@/types/brand-workspace";
 
 function formatUpdatedAt(isoDate: string): string {
@@ -38,6 +39,7 @@ export function BrandWorkspaceEditor({
   onSaved,
 }: BrandWorkspaceEditorProps) {
   const [sidebarCollapsed, setSidebarCollapsed] = useState(false);
+  const { activePlans } = useServicePlans({ activeOnly: true });
 
   const {
     clientName,
@@ -309,7 +311,9 @@ export function BrandWorkspaceEditor({
                         {item.currency}
                       </td>
                       <td className="px-2.5 py-1.5 text-right tabular-nums text-[#b8ff1f]">
-                        {item.amount.toLocaleString("es-AR")}
+                        {item.amount != null
+                          ? item.amount.toLocaleString("es-AR")
+                          : "-"}
                       </td>
                       <td className="px-2.5 py-1.5 text-[#b4b4c4]">
                         {item.period || "-"}
@@ -495,6 +499,7 @@ export function BrandWorkspaceEditor({
           {activeSheet.kind === "serviceContract" && (
             <ServicesContractView
               serviceContract={serviceContract}
+              catalogPlans={activePlans}
               canEdit={canEdit}
               selectedPdfBlocks={selectedPdfBlocks}
               onTogglePdfBlock={togglePdfBlock}

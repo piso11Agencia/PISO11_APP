@@ -315,10 +315,12 @@ export async function exportWorkspaceToPdf(
           item.name,
           item.period || "-",
           item.currency,
-          item.amount.toLocaleString("es-AR", {
-            minimumFractionDigits: 2,
-            maximumFractionDigits: 2,
-          }),
+          item.amount == null
+            ? "-"
+            : item.amount.toLocaleString("es-AR", {
+                minimumFractionDigits: 2,
+                maximumFractionDigits: 2,
+              }),
           item.notes || "-",
         ]);
         drawTable(

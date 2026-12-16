@@ -13,7 +13,13 @@ export function calculateServiceTotalsByCurrency(
   };
 
   for (const item of items) {
-    if (!Number.isFinite(item.amount) || item.amount < 0) continue;
+    if (
+      typeof item.amount !== "number" ||
+      !Number.isFinite(item.amount) ||
+      item.amount < 0
+    ) {
+      continue;
+    }
     totals[item.currency] =
       Math.round((totals[item.currency] + item.amount) * 100) / 100;
   }

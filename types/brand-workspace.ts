@@ -2,8 +2,9 @@ export type ServiceCurrency = "ARS" | "USD" | "EUR";
 
 export interface ServiceContractItem {
   id: string;
+  catalogPlanId?: string;
   name: string;
-  amount: number;
+  amount?: number | null;
   currency: ServiceCurrency;
   period: string; // e.g. "Agosto 2024" or "Mensual"
   notes?: string;
