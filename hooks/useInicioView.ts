@@ -160,6 +160,19 @@ export function useInicioView() {
   const collectionPct = pct(stats.colExp, stats.exp);
   const clientsWithChargeCount = stats.rows.filter((r) => r.s.exp > 0).length;
 
+  const expensesCount = useMemo(
+    () =>
+      data.expenses.filter((x) => x.date && x.date.slice(0, 7) === ym).length,
+    [data.expenses, ym]
+  );
+
+  const expensesPctOfCollected =
+    stats.col > 0 ? pct(stats.gastos, stats.col) : 0;
+
+  const topOrigin = originItems.length
+    ? { label: originItems[0].l, value: originItems[0].v }
+    : null;
+
   return {
     ym,
     role,
@@ -190,6 +203,9 @@ export function useInicioView() {
     setPage,
     originItems,
     categoryItems,
+    expensesCount,
+    expensesPctOfCollected,
+    topOrigin,
     collectionPct,
     clientsWithChargeCount,
     openFicha,

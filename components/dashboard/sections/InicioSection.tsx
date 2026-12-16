@@ -69,6 +69,9 @@ export function InicioSection() {
     setPage,
     originItems,
     categoryItems,
+    expensesCount,
+    expensesPctOfCollected,
+    topOrigin,
     collectionPct,
     clientsWithChargeCount,
     openFicha,
@@ -136,68 +139,98 @@ export function InicioSection() {
       </div>
 
       {canViewFinancialSummary && (
-        <div className="tiles inicio-tiles">
-          <div className="tile">
-            <small>Previsto del mes</small>
-            <b>{fmt(stats.exp)}</b>
-            <span className="sub">
-              {clientsWithChargeCount} clientes con cobro
-            </span>
-          </div>
+        <>
+          <div className="tiles inicio-tiles">
+            <div className="tile">
+              <small>Previsto del mes</small>
+              <b>{fmt(stats.exp)}</b>
+              <span className="sub">
+                {clientsWithChargeCount} clientes con cobro
+              </span>
+            </div>
 
-          <div className="tile ok">
-            <small>Cobrado</small>
-            <b>{fmt(stats.col)}</b>
-            <span className="sub">{collectionPct}% de lo previsto</span>
-            <div className="bar">
-              <i style={{ width: `${Math.min(100, collectionPct)}%` }} />
+            <div className="tile ok">
+              <small>Cobrado</small>
+              <b>{fmt(stats.col)}</b>
+              <span className="sub">{collectionPct}% de lo previsto</span>
+              <div className="bar">
+                <i style={{ width: `${Math.min(100, collectionPct)}%` }} />
+              </div>
+            </div>
+
+            <div className={`tile${stats.pend > 0 ? " bad" : ""}`}>
+              <small>Falta cobrar</small>
+              <b>{fmt(stats.pend)}</b>
+              <span className="sub">
+                {stats.pendN} cliente{stats.pendN === 1 ? "" : "s"}
+              </span>
+            </div>
+
+            <button
+              type="button"
+              className="tile warn tile-btn"
+              onClick={() => setUpcomingModalOpen(true)}
+            >
+              <small>Próximos vencimientos (5 días)</small>
+              <b>{upcomingDueItems.length}</b>
+              <span className="sub">
+                {upcomingDueItems.length
+                  ? `${fmt(upcomingDueTotal)} por vencer`
+                  : "sin vencimientos próximos"}
+              </span>
+            </button>
+
+            <div className="tile">
+              <small>Gastos</small>
+              <b>{fmt(stats.gastos)}</b>
+              <span className="sub">herramientas, IA y publicidad propia</span>
+            </div>
+
+            <div className="tile">
+              <small>Cobrado menos gastos</small>
+              <b>{fmt(stats.neto)}</b>
+              <span className="sub">resultado del mes</span>
+            </div>
+
+            <div className="tile">
+              <small>ROAS de campañas</small>
+              <b>{roasTxt(stats.rev, stats.spend)}</b>
+              <span className="sub">
+                {stats.camps.length
+                  ? `${fmt(stats.rev)} sobre ${fmt(stats.spend)}`
+                  : "sin campañas cargadas"}
+              </span>
             </div>
           </div>
 
-          <div className={`tile${stats.pend > 0 ? " bad" : ""}`}>
-            <small>Falta cobrar</small>
-            <b>{fmt(stats.pend)}</b>
-            <span className="sub">
-              {stats.pendN} cliente{stats.pendN === 1 ? "" : "s"}
-            </span>
-          </div>
+          <div className="grid2-equal inicio-top-analytics">
+            <section className="card">
+              <div className="card-head-row">
+                <h3>Canales de venta · Origen del cliente</h3>
+                <span className="card-meta">
+                  {topOrigin
+                    ? `Líder: ${topOrigin.label} (${fmtK(topOrigin.value)}) · ${originItems.length} ${originItems.length === 1 ? "canal" : "canales"}`
+                    : "Sin canales activos"}
+                </span>
+              </div>
+              <HorizontalBars items={originItems} formatValue={fmtK} />
+            </section>
 
-          <button
-            type="button"
-            className="tile warn tile-btn"
-            onClick={() => setUpcomingModalOpen(true)}
-          >
-            <small>Próximos vencimientos (5 días)</small>
-            <b>{upcomingDueItems.length}</b>
-            <span className="sub">
-              {upcomingDueItems.length
-                ? `${fmt(upcomingDueTotal)} por vencer`
-                : "sin vencimientos próximos"}
-            </span>
-          </button>
-
-          <div className="tile">
-            <small>Gastos</small>
-            <b>{fmt(stats.gastos)}</b>
-            <span className="sub">herramientas, IA y publicidad propia</span>
+            <section className="card">
+              <div className="card-head-row">
+                <h3>Estadísticas de gastos del mes</h3>
+                <span className="card-meta">
+                  {fmt(stats.gastos)} · {expensesCount}{" "}
+                  {expensesCount === 1 ? "movimiento" : "movimientos"}
+                  {stats.col > 0
+                    ? ` · ${expensesPctOfCollected}% sobre cobrado`
+                    : ""}
+                </span>
+              </div>
+              <HorizontalBars items={categoryItems} formatValue={fmtK} />
+            </section>
           </div>
-
-          <div className="tile">
-            <small>Cobrado menos gastos</small>
-            <b>{fmt(stats.neto)}</b>
-            <span className="sub">resultado del mes</span>
-          </div>
-
-          <div className="tile">
-            <small>ROAS de campañas</small>
-            <b>{roasTxt(stats.rev, stats.spend)}</b>
-            <span className="sub">
-              {stats.camps.length
-                ? `${fmt(stats.rev)} sobre ${fmt(stats.spend)}`
-                : "sin campañas cargadas"}
-            </span>
-          </div>
-        </div>
+        </>
       )}
 
       <section className="card">
@@ -363,25 +396,12 @@ export function InicioSection() {
       </section>
 
       {canViewFinancialSummary && (
-        <>
-          <div className="grid2-equal">
-            <section className="card">
-              <h3>Previsto por origen del cliente</h3>
-              <HorizontalBars items={originItems} formatValue={fmtK} />
-            </section>
-            <section className="card">
-              <h3>Gastos por categoría</h3>
-              <HorizontalBars items={categoryItems} formatValue={fmtK} />
-            </section>
-          </div>
-
-          <UpcomingDueModal
-            open={upcomingModalOpen}
-            items={upcomingDueItems}
-            onClose={() => setUpcomingModalOpen(false)}
-            onOpenFicha={openFicha}
-          />
-        </>
+        <UpcomingDueModal
+          open={upcomingModalOpen}
+          items={upcomingDueItems}
+          onClose={() => setUpcomingModalOpen(false)}
+          onOpenFicha={openFicha}
+        />
       )}
     </>
   );
