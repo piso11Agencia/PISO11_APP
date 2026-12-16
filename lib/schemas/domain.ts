@@ -120,6 +120,12 @@ export const clientInputSchema = z.object({
     .min(1, "El nombre del cliente es obligatorio.")
     .max(160, "Máximo 160 caracteres."),
   contact: optionalTrimmedString(160),
+  email: z
+    .union([
+      z.literal(""),
+      z.string().trim().email("Revisá que el mail del cliente esté bien escrito."),
+    ])
+    .optional(),
   phone: optionalTrimmedString(60),
   origin: z
     .union([z.enum(CLIENT_ORIGINS), z.literal(""), z.string().trim().max(80)])
