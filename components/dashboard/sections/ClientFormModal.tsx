@@ -25,6 +25,8 @@ export function ClientFormModal({ client }: ClientFormModalProps) {
     setName,
     contact,
     setContact,
+    email,
+    setEmail,
     phone,
     setPhone,
     origin,
@@ -102,6 +104,16 @@ export function ClientFormModal({ client }: ClientFormModalProps) {
           <label className="fld">
             <span>Teléfono / WhatsApp</span>
             <input value={phone} onChange={(e) => setPhone(e.target.value)} />
+          </label>
+
+          <label className="fld">
+            <span>Email</span>
+            <input
+              type="email"
+              placeholder="Opcional · para bienvenida por correo"
+              value={email}
+              onChange={(e) => setEmail(e.target.value)}
+            />
           </label>
 
           <label className="fld">

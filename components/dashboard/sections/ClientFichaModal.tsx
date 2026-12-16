@@ -94,6 +94,7 @@ export function ClientFichaModal() {
     [
       client.origin ? `Origen: ${client.origin}` : "",
       client.contact || "",
+      client.email || "",
       client.phone || "",
     ]
       .filter(Boolean)

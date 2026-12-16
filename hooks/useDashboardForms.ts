@@ -17,6 +17,7 @@ import {
   saveExpense,
   savePayment,
 } from "@/lib/firebase/firestore";
+import { getFirebaseAuth } from "@/lib/firebase/client";
 import {
   campaignInputSchema,
   clientInputSchema,
@@ -152,6 +153,7 @@ export function useClientForm(client?: ClientRecord) {
 
   const [name, setName] = useState(client?.name ?? "");
   const [contact, setContact] = useState(client?.contact ?? "");
+  const [email, setEmail] = useState(client?.email ?? "");
   const [phone, setPhone] = useState(client?.phone ?? "");
   const [origin, setOrigin] = useState<string>(client?.origin ?? "");
   const [status, setStatus] = useState(client?.status ?? "nuevo");
@@ -240,6 +242,7 @@ export function useClientForm(client?: ClientRecord) {
     const basePayload = {
       name,
       contact,
+      email,
       phone,
       origin,
       status,
@@ -280,7 +283,50 @@ export function useClientForm(client?: ClientRecord) {
           fee: feeNum,
           cycle,
         });
-        showToast("Cliente creado");
+
+        let toastText = "Cliente creado";
+        if (email.trim()) {
+          try {
+            const currentUser = getFirebaseAuth().currentUser;
+            const token = currentUser ? await currentUser.getIdToken() : null;
+            if (token) {
+              const res = await fetch("/api/clients/welcome", {
+                method: "POST",
+                headers: {
+                  "Content-Type": "application/json",
+                  Authorization: `Bearer ${token}`,
+                },
+                body: JSON.stringify({
+                  clientId: newId,
+                  name: name.trim(),
+                  email: email.trim(),
+                  contact: contact.trim() || undefined,
+                  planName: planName.trim() || undefined,
+                }),
+              });
+              const json = (await res.json().catch(() => null)) as {
+                ok?: boolean;
+                emailSent?: boolean;
+                emailSkipped?: boolean;
+                emailWarning?: string;
+              } | null;
+
+              if (res.ok && json?.ok) {
+                if (json.emailSent) {
+                  toastText = "Cliente creado y correo enviado";
+                } else if (json.emailWarning) {
+                  toastText = `Cliente creado (aviso: ${json.emailWarning})`;
+                }
+              } else {
+                toastText = "Cliente creado (aviso: no se pudo enviar el correo)";
+              }
+            }
+          } catch {
+            toastText = "Cliente creado (aviso: no se pudo enviar el correo)";
+          }
+        }
+
+        showToast(toastText);
         closeFormModal();
         openFicha(newId);
       } catch (err) {
@@ -329,6 +375,8 @@ export function useClientForm(client?: ClientRecord) {
     setName,
     contact,
     setContact,
+    email,
+    setEmail,
     phone,
     setPhone,
     origin,
