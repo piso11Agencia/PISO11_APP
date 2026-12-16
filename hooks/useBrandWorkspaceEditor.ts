@@ -312,8 +312,9 @@ export function useBrandWorkspaceEditor(
   const addServiceItem = useCallback(() => {
     const newItem: ServiceContractItem = {
       id: makeRowId("svc"),
+      catalogPlanId: "",
       name: "",
-      amount: 0,
+      amount: null,
       currency: "ARS",
       period: "",
       notes: "",

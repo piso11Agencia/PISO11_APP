@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { useDashboard } from "@/components/dashboard/DashboardProvider";
+import { OTHER_PLAN_VALUE } from "@/constants/dashboard";
 import { useTodayStr } from "@/hooks/useTodayStr";
 import {
   CICLOS,
@@ -277,6 +278,24 @@ export function ClientFichaModal() {
             </b>
           </div>
         </div>
+
+        {(client.planId || client.planName || client.planCustomDetail) && (
+          <div className="sec">
+            <h4>Plan / Servicio</h4>
+            {client.planId === OTHER_PLAN_VALUE ? (
+              <div>
+                <span className="pill p-new">Acuerdo personalizado</span>
+                {client.planCustomDetail && (
+                  <div style={{ whiteSpace: "pre-wrap", marginTop: 6 }}>
+                    {client.planCustomDetail}
+                  </div>
+                )}
+              </div>
+            ) : (
+              <div>{client.planName || client.planId}</div>
+            )}
+          </div>
+        )}
 
         {client.services && (
           <div className="sec">

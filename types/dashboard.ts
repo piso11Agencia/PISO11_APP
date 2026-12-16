@@ -15,6 +15,7 @@ export type DashboardTabKey =
   | "inicio"
   | "clientes"
   | "marcas"
+  | "planes"
   | "chat"
   | "cobros"
   | "gastos"

@@ -2,6 +2,8 @@
 
 import { useState, type FormEvent } from "react";
 import { useDashboard } from "@/components/dashboard/DashboardProvider";
+import { OTHER_PLAN_VALUE } from "@/constants/dashboard";
+import { useServicePlans } from "@/hooks/useServicePlans";
 import { stOf, termAt, termsOf, todayStr, ymEnd } from "@/lib/dashboard/calculations";
 import {
   addClientTerm,
@@ -145,6 +147,7 @@ export function useFxRateForm() {
 export function useClientForm(client?: ClientRecord) {
   const { showToast, closeFormModal, closeFicha, openFicha, askConfirm } =
     useDashboard();
+  const { plans, activePlans, loading: plansLoading } = useServicePlans();
   const isCreate = !client;
 
   const [name, setName] = useState(client?.name ?? "");
@@ -167,11 +170,63 @@ export function useClientForm(client?: ClientRecord) {
   >(client?.payWeekday ?? "");
   const [fee, setFee] = useState("");
   const [cycle, setCycle] = useState<Cycle>("mensual");
+  const [planId, setPlanId] = useState(client?.planId ?? "");
+  const [planName, setPlanName] = useState(client?.planName ?? "");
+  const [planCustomDetail, setPlanCustomDetail] = useState(
+    client?.planCustomDetail ?? ""
+  );
   const [services, setServices] = useState(client?.services ?? "");
   const [agreementUrl, setAgreementUrl] = useState(client?.agreementUrl ?? "");
   const [notes, setNotes] = useState(client?.notes ?? "");
   const [error, setError] = useState<string | null>(null);
   const [saving, setSaving] = useState(false);
+
+  const inactiveSelectedPlan = (() => {
+    if (!planId || planId === OTHER_PLAN_VALUE) return null;
+    if (activePlans.some((p) => p.id === planId)) return null;
+    const found = plans.find((p) => p.id === planId);
+    if (found) {
+      return { id: found.id, label: `${found.name} (Inactivo)` };
+    }
+    return {
+      id: planId,
+      label: planName
+        ? `${planName}${plansLoading ? "" : " (No disponible)"}`
+        : planId,
+    };
+  })();
+
+  const handlePlanChange = (nextPlanId: string) => {
+    if (nextPlanId === "") {
+      setPlanId("");
+      setPlanName("");
+      setPlanCustomDetail("");
+      return;
+    }
+    if (nextPlanId === OTHER_PLAN_VALUE) {
+      setPlanId(OTHER_PLAN_VALUE);
+      setPlanName("Otros");
+      return;
+    }
+    const selected = plans.find((p) => p.id === nextPlanId);
+    if (!selected) return;
+
+    setPlanId(selected.id);
+    setPlanName(selected.name);
+    setPlanCustomDetail("");
+
+    if (isCreate) {
+      if (
+        selected.suggestedCurrency === "ARS" ||
+        selected.suggestedCurrency === "USD"
+      ) {
+        setCurrency(selected.suggestedCurrency);
+      }
+      if (selected.referencePrice != null && fee.trim() === "") {
+        setFee(String(selected.referencePrice));
+      }
+    }
+  };
 
   const handleSubmit = async (e: FormEvent) => {
     e.preventDefault();
@@ -193,6 +248,9 @@ export function useClientForm(client?: ClientRecord) {
       endDate,
       payDay: parsedPayDay,
       payWeekday,
+      planId: planId.trim(),
+      planName: planName.trim(),
+      planCustomDetail: planId === OTHER_PLAN_VALUE ? planCustomDetail : "",
       services,
       agreementUrl: agreementUrl.trim(),
       notes,
@@ -291,6 +349,13 @@ export function useClientForm(client?: ClientRecord) {
     setFee,
     cycle,
     setCycle,
+    planId,
+    planCustomDetail,
+    setPlanCustomDetail,
+    handlePlanChange,
+    activePlans,
+    inactiveSelectedPlan,
+    plansLoading,
     services,
     setServices,
     agreementUrl,
